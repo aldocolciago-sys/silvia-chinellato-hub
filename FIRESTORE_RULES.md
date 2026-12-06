@@ -6,7 +6,7 @@ Il file [`firestore.rules`](firestore.rules) contiene le regole di sicurezza del
 
 | Dati | Visitatori e utenti anonimi | Account Google non autorizzato | Silvia e Aldo (email verificata) |
 |---|---|---|---|
-| Sito pubblico (`public/data`: sedi, trattamenti, news, guide) | Leggere | Leggere | Leggere e modificare |
+| Sito pubblico (`public/data`: sedi, trattamenti, tariffario, news, guide) | Leggere | Leggere | Leggere e modificare |
 | Pazienti, agenda, sedute, compensi, impostazioni (`shared/data`) | Nessun accesso | Nessun accesso | Leggere e modificare |
 | Richieste di appuntamento dal sito (`requests`) | Solo **inviare** una richiesta valida | Solo inviare | Leggere, archiviare, eliminare |
 | Dati legacy per utente (`users/{uid}`) | Nessun accesso | Nessun accesso | Solo i propri |

@@ -30,13 +30,14 @@ describe('backupCounts', () => {
     it('conta ogni sezione del backup', () => {
         expect(backupCounts(makeBackup().data)).toEqual({
             patients: 1, events: 1, clinicalSessions: 1, centers: 1, treatments: 1,
-            news: 1, preparations: 1, manualRevenues: 1, taxProfiles: 1
+            news: 1, preparations: 1, manualRevenues: 1, pricingItems: 0, taxProfiles: 1
         });
+        expect(backupCounts(makeBackup({ pricingItems: [{ id: 'pr_1' }, { id: 'pr_2' }] }).data).pricingItems).toBe(2);
     });
     it('restituisce zero per sezioni mancanti o non array', () => {
         expect(backupCounts({ patients: 'x', taxProfile: null })).toEqual({
             patients: 0, events: 0, clinicalSessions: 0, centers: 0, treatments: 0,
-            news: 0, preparations: 0, manualRevenues: 0, taxProfiles: 0
+            news: 0, preparations: 0, manualRevenues: 0, pricingItems: 0, taxProfiles: 0
         });
         expect(backupCounts(undefined).patients).toBe(0);
     });
@@ -87,7 +88,15 @@ describe('validateBackupPayload', () => {
         expect(() => validateBackupPayload(makeBackup({ taxProfile: 'x' }))).toThrow('Sezione taxProfile non valida.');
     });
 
-    it.each(['patients', 'events', 'centers', 'manualRevenues'])('rifiuta record senza ID nella sezione %s', (key) => {
+    it('tariffario: facoltativo nei backup precedenti, ma se presente deve essere valido', () => {
+        const old = validateBackupPayload(makeBackup());
+        expect(old.data.pricingItems).toEqual([]);
+        expect(old.data.pricingSettings).toBeNull();
+        expect(() => validateBackupPayload(makeBackup({ pricingItems: {} }))).toThrow('Sezione pricingItems non valida.');
+        expect(() => validateBackupPayload(makeBackup({ pricingSettings: [] }))).toThrow('Sezione pricingSettings non valida.');
+    });
+
+    it.each(['patients', 'events', 'centers', 'manualRevenues', 'pricingItems'])('rifiuta record senza ID nella sezione %s', (key) => {
         expect(() => validateBackupPayload(makeBackup({ [key]: [{ name: 'senza id' }] }))).toThrow(`Record senza ID nella sezione ${key}.`);
     });
 

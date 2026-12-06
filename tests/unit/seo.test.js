@@ -134,18 +134,19 @@ describe('home: struttura invariata e domande frequenti', () => {
     const sectionIds = () => [...document.querySelectorAll('#public-view main > section[id]')].map(section => section.id);
 
     it('la struttura resta quella di sempre: stesse sezioni, nello stesso ordine, con le parti gestite da Silvia', () => {
-        expect(sectionIds()).toEqual(['profilo-pubblica', 'filosofia-pubblica', 'trattamenti-pubblica', 'domande-frequenti', 'poliambulatori-pubblica', 'news-pubblica', 'preparazione-pubblica', 'contatti-pubblica']);
-        for (const id of ['public-treatments-grid', 'public-centers-grid', 'public-news-grid', 'public-preparations-grid', 'appointment-request-form']) {
+        // Tariffe: sezione aggiunta a dicembre 2026, subito dopo i Trattamenti
+        expect(sectionIds()).toEqual(['profilo-pubblica', 'filosofia-pubblica', 'trattamenti-pubblica', 'tariffe-pubblica', 'domande-frequenti', 'poliambulatori-pubblica', 'news-pubblica', 'preparazione-pubblica', 'contatti-pubblica']);
+        for (const id of ['public-treatments-grid', 'public-pricing-grid', 'public-centers-grid', 'public-news-grid', 'public-preparations-grid', 'appointment-request-form']) {
             expect(document.getElementById(id), id).not.toBeNull();
         }
     });
 
-    it('i due menu in alto (computer e telefono) hanno il pulsante Domande frequenti dopo Trattamenti', () => {
+    it('i due menu in alto (computer e telefono) hanno Tariffe e Domande frequenti dopo Trattamenti', () => {
         const menus = [...document.querySelectorAll('#public-view > header nav, #public-view > header > div.md\\:hidden')];
         expect(menus).toHaveLength(2);
         for (const menu of menus) {
             const hrefs = [...menu.querySelectorAll('a')].map(a => a.getAttribute('href'));
-            expect(hrefs).toEqual(['#profilo-pubblica', '#filosofia-pubblica', '#trattamenti-pubblica', '#domande-frequenti', '#poliambulatori-pubblica', '#news-pubblica', '#preparazione-pubblica', '#contatti-pubblica']);
+            expect(hrefs).toEqual(['#profilo-pubblica', '#filosofia-pubblica', '#trattamenti-pubblica', '#tariffe-pubblica', '#domande-frequenti', '#poliambulatori-pubblica', '#news-pubblica', '#preparazione-pubblica', '#contatti-pubblica']);
             expect(menu.querySelector('a[href="#domande-frequenti"]').textContent.trim()).toBe('Domande frequenti');
         }
     });
@@ -176,9 +177,19 @@ describe('home: struttura invariata e domande frequenti', () => {
         }
     });
 
-    it('nessun prezzo pubblicato nella home (scelta di Silvia)', () => {
+    // I prezzi stanno solo nel tariffario che Silvia gestisce dall'area riservata (sezione Tariffe):
+    // nessuna cifra scritta a mano nella pagina, che resterebbe vecchia quando cambia una tariffa.
+    it('nessun prezzo scritto a mano nella home: arrivano solo dal tariffario', () => {
         const visible = document.getElementById('public-view').cloneNode(true);
         visible.querySelectorAll('script').forEach(el => el.remove());
         expect(visible.textContent).not.toMatch(/€|\beuro\b|\d+\s*eur\b/i);
+        expect(document.getElementById('public-pricing-grid').children).toHaveLength(0);
+    });
+
+    it('la sezione Tariffe sta subito dopo i Trattamenti ed è nascosta finché non si leggono i prezzi', () => {
+        const sections = [...document.querySelectorAll('#public-view main > section')].map(s => s.id);
+        expect(sections.indexOf('tariffe-pubblica')).toBe(sections.indexOf('trattamenti-pubblica') + 1);
+        expect(document.getElementById('tariffe-pubblica').classList.contains('hidden')).toBe(true);
+        expect([...document.querySelectorAll('[data-pricing-link]')].map(a => a.getAttribute('href'))).toEqual(['#tariffe-pubblica', '#tariffe-pubblica']);
     });
 });

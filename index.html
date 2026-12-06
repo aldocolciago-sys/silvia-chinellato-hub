@@ -298,6 +298,7 @@
                     <a href="#profilo-pubblica" class="hover:text-nature-700 transition">Chi Sono</a>
                     <a href="#filosofia-pubblica" class="hover:text-nature-700 transition">Il Mio Metodo</a>
                     <a href="#trattamenti-pubblica" class="hover:text-nature-700 transition">Trattamenti</a>
+                    <a href="#tariffe-pubblica" data-pricing-link class="hidden hover:text-nature-700 transition">Tariffe</a>
                     <a href="#domande-frequenti" class="hover:text-nature-700 transition">Domande frequenti</a>
                     <a href="#poliambulatori-pubblica" class="hover:text-nature-700 transition">Dove Ricevo</a>
                     <a href="#news-pubblica" class="hover:text-nature-700 transition">News</a>
@@ -319,6 +320,7 @@
                 <a href="#profilo-pubblica" class="hover:text-nature-600">Chi Sono</a>
                 <a href="#filosofia-pubblica" class="hover:text-nature-600">Il Mio Metodo</a>
                 <a href="#trattamenti-pubblica" class="hover:text-nature-600">Trattamenti</a>
+                <a href="#tariffe-pubblica" data-pricing-link class="hidden hover:text-nature-600">Tariffe</a>
                 <a href="#domande-frequenti" class="hover:text-nature-600">Domande frequenti</a>
                 <a href="#poliambulatori-pubblica" class="hover:text-nature-600">Dove Ricevo</a>
                 <a href="#news-pubblica" class="hover:text-nature-600">News</a>
@@ -392,6 +394,19 @@
                     <p class="text-xs sm:text-sm text-slate-500 font-light">Cosa sono i trattamenti e come si svolgono. Non sostituiscono la diagnosi e le cure del medico.</p>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8" id="public-treatments-grid"></div>
+            </section>
+
+            <!-- Tariffario: voci e prezzi gestiti da Silvia (Area riservata → Tariffario). Testo solo informativo,
+                 senza sconti né «offerte» (pubblicità sanitaria, L. 145/2018 c. 525). Resta nascosta finché le tariffe
+                 non sono state lette dal database: meglio nessun prezzo che un prezzo vecchio. -->
+            <section id="tariffe-pubblica" class="hidden space-y-6 sm:space-y-8 scroll-mt-24" aria-labelledby="tariffe-titolo">
+                <div class="text-center max-w-xl mx-auto space-y-2">
+                    <span class="text-xs font-bold text-nature-700 uppercase tracking-widest italic-title sm:text-sm">Tariffe</span>
+                    <h2 id="tariffe-titolo" class="font-editorial text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight italic">Tariffe delle sedute</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 font-light">I prezzi di osteopatia e idrocolonterapia, con le sedi in cui valgono.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 text-left" id="public-pricing-grid"></div>
+                <p id="public-pricing-updated" class="hidden text-center text-[11px] sm:text-xs text-slate-500"></p>
             </section>
 
             <!-- Domande frequenti: testo fisso (leggibile da Google senza database), stesso stile delle altre sezioni.
@@ -620,6 +635,9 @@
                 <button onclick="openTreatmentsAdminModal()" class="w-7 h-7 bg-nature-50 hover:bg-nature-100 text-nature-800 rounded-xl transition flex items-center justify-center border border-slate-200 shadow-xs" title="Gestisci Trattamenti">
                     <i aria-hidden="true" class="fa-solid fa-hand-holding-medical text-[10px]"></i>
                 </button>
+                <button onclick="openPricingAdminModal()" class="w-7 h-7 bg-nature-50 hover:bg-nature-100 text-nature-800 rounded-xl transition flex items-center justify-center border border-slate-200 shadow-xs" title="Tariffario" aria-label="Tariffario">
+                    <i aria-hidden="true" class="fa-solid fa-tags text-[10px]"></i>
+                </button>
                 <button onclick="openNewsAdminModal()" class="w-7 h-7 bg-water-50 hover:bg-water-100 text-water-800 rounded-xl transition flex items-center justify-center border border-slate-200 shadow-xs" title="Gestisci News">
                     <i aria-hidden="true" class="fa-solid fa-bullhorn text-[10px]"></i>
                 </button>
@@ -703,6 +721,7 @@
                 <button type="button" onclick="mobileOpenAdmin(openCentersModal)"><i aria-hidden="true" class="fa-solid fa-hospital"></i>Poliambulatori</button>
                 <button type="button" onclick="mobileOpenAdmin(openAgendaSettingsModal)"><i aria-hidden="true" class="fa-solid fa-calendar-week"></i>Settimana tipo</button>
                 <button type="button" onclick="mobileOpenAdmin(openTreatmentsAdminModal)"><i aria-hidden="true" class="fa-solid fa-hand-holding-medical"></i>Trattamenti</button>
+                <button type="button" onclick="mobileOpenAdmin(openPricingAdminModal)"><i aria-hidden="true" class="fa-solid fa-tags"></i>Tariffario</button>
                 <button type="button" onclick="mobileOpenAdmin(openNewsAdminModal)"><i aria-hidden="true" class="fa-solid fa-bullhorn"></i>News e offerte</button>
                 <button type="button" onclick="mobileOpenAdmin(openPrepAdminModal)"><i aria-hidden="true" class="fa-solid fa-book-medical"></i>Preparazione</button>
                 <button type="button" onclick="mobileOpenAdmin(openBusinessDashboard)"><i aria-hidden="true" class="fa-solid fa-chart-line"></i>Compensi</button>
@@ -1064,6 +1083,84 @@
             </div>
             <div class="px-5 sm:px-6 py-4 border-t border-slate-100 bg-slate-50 flex justify-end">
                 <button type="button" onclick="closeTreatmentsAdminModal()" class="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-2xl text-xs transition italic-title">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TARIFFARIO: voci e prezzi mostrati nella sezione "Tariffe" del sito -->
+    <div id="pricing-admin-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]" role="dialog" aria-modal="true" aria-labelledby="pricing-admin-title">
+            <div class="px-5 sm:px-6 py-4 sm:py-5 border-b border-nature-100 flex items-center justify-between bg-nature-50/50">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-2xl bg-nature-100 text-nature-700 flex items-center justify-center"><i aria-hidden="true" class="fa-solid fa-tags text-sm"></i></div>
+                    <h3 id="pricing-admin-title" class="font-editorial text-base sm:text-lg font-bold text-slate-900 italic">Tariffario</h3>
+                </div>
+                <button aria-label="Chiudi" type="button" onclick="closePricingAdminModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-200/60 transition"><i aria-hidden="true" class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-6 flex-1">
+                <p class="text-[11px] text-slate-600 leading-relaxed">Le voci compaiono nella sezione <strong>Tariffe</strong> del sito, divise tra Osteopatia e Idrocolonterapia. Scrivi testi solo informativi: niente «offerta», «sconto» o prezzi barrati (pubblicità sanitaria, L. 145/2018).</p>
+
+                <form id="pricing-settings-form" class="p-4 sm:p-5 bg-white rounded-3xl border border-nature-100 space-y-3" onsubmit="handlePricingSettingsSubmit(event)">
+                    <h4 class="font-editorial font-bold text-xs sm:text-sm text-nature-900 uppercase tracking-wide italic">Impostazioni</h4>
+                    <label class="flex items-center gap-2 text-xs text-slate-800"><input type="checkbox" id="pricing-show-on-site" class="w-4 h-4 accent-nature-600"> <span>Mostra il tariffario sul sito</span></label>
+                    <div class="space-y-1">
+                        <label for="pricing-subtitle-osteopatia" class="block text-[10px] font-bold text-slate-600">Luoghi – Osteopatia <span class="font-normal">(uno per riga)</span></label>
+                        <textarea id="pricing-subtitle-osteopatia" rows="2" maxlength="400" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-nature-500 resize-y"></textarea>
+                    </div>
+                    <div class="space-y-1">
+                        <label for="pricing-subtitle-idrocolonterapia" class="block text-[10px] font-bold text-slate-600">Luoghi – Idrocolonterapia <span class="font-normal">(uno per riga)</span></label>
+                        <textarea id="pricing-subtitle-idrocolonterapia" rows="2" maxlength="400" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-nature-500 resize-y"></textarea>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-4 py-2.5 bg-nature-600 hover:bg-nature-700 text-white font-semibold rounded-2xl text-xs">Salva impostazioni</button>
+                    </div>
+                </form>
+
+                <form id="pricing-form" class="bg-nature-50/40 p-4 sm:p-5 rounded-3xl border border-nature-100 space-y-3" onsubmit="handlePricingSubmit(event)">
+                    <input type="hidden" id="pricing-edit-id">
+                    <h4 id="pricing-form-title" class="font-editorial font-bold text-xs sm:text-sm text-nature-900 uppercase tracking-wide italic">Aggiungi voce</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label for="pricing-section" class="block text-[10px] font-bold text-slate-600">Sezione</label>
+                            <select id="pricing-section" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-nature-500">
+                                <option value="osteopatia">Osteopatia</option>
+                                <option value="idrocolonterapia">Idrocolonterapia</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1">
+                            <label for="pricing-price" class="block text-[10px] font-bold text-slate-600">Prezzo (€) *</label>
+                            <input type="number" id="pricing-price" required min="0" max="10000" step="0.01" placeholder="0,00" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-nature-500">
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <label for="pricing-title" class="block text-[10px] font-bold text-slate-600">Voce *</label>
+                        <input type="text" id="pricing-title" required maxlength="100" placeholder="Es. Seduta di osteopatia" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-nature-500">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label for="pricing-duration" class="block text-[10px] font-bold text-slate-600">Durata (facoltativa)</label>
+                            <input type="text" id="pricing-duration" maxlength="40" placeholder="Es. 50 minuti" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-nature-500">
+                        </div>
+                        <div class="space-y-1">
+                            <label for="pricing-note" class="block text-[10px] font-bold text-slate-600">Nota (facoltativa)</label>
+                            <input type="text" id="pricing-note" maxlength="160" placeholder="Es. comprende il primo colloquio" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-nature-500">
+                        </div>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs text-slate-800"><input type="checkbox" id="pricing-visible" checked class="w-4 h-4 accent-nature-600"> <span>Visibile sul sito</span></label>
+                    <div class="flex justify-end gap-2 pt-1">
+                        <button type="button" id="pricing-cancel-edit" onclick="resetPricingForm()" class="hidden px-4 py-2.5 bg-slate-200 text-slate-700 font-semibold rounded-2xl text-xs transition">Annulla</button>
+                        <button type="submit" class="px-5 py-2.5 bg-nature-600 hover:bg-nature-700 text-white font-semibold rounded-2xl text-xs transition shadow-md shadow-nature-200 italic-title text-sm"><span id="pricing-submit-btn-text">Salva voce</span></button>
+                    </div>
+                </form>
+
+                <div class="space-y-3">
+                    <h4 class="font-editorial font-bold text-xs text-slate-500 uppercase tracking-wide italic">Voci del tariffario</h4>
+                    <div id="pricing-management-list" class="space-y-4"></div>
+                    <p id="pricing-admin-updated" class="text-[10px] text-slate-500"></p>
+                </div>
+            </div>
+            <div class="px-5 sm:px-6 py-4 border-t border-slate-100 bg-slate-50 flex justify-end">
+                <button type="button" onclick="closePricingAdminModal()" class="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-2xl text-xs transition italic-title">Chiudi</button>
             </div>
         </div>
     </div>
@@ -1585,6 +1682,30 @@
             }
         };
 
+        /**
+         * Tariffario mostrato nella sezione "Tariffe" del sito. Le voci predefinite si vedono solo finché
+         * Silvia non salva il tariffario dall'area riservata; da quel momento contano solo le voci nel database
+         * (anche se le elimina tutte). Prezzi: seduta singola, osteopatia in studio e idrocolonterapia nei centri.
+         */
+        const PRICING_SECTIONS = [
+            { id: 'osteopatia', label: 'Osteopatia', icon: 'fa-hands-holding-child' },
+            { id: 'idrocolonterapia', label: 'Idrocolonterapia', icon: 'fa-droplet' }
+        ];
+        const DEFAULT_PRICING_ITEMS = [
+            { id: 'pr_osteopatia_seduta', section: 'osteopatia', title: 'Seduta di osteopatia', price: 50, duration: '', note: '', visible: true, order: 1 },
+            { id: 'pr_idrocolonterapia_seduta', section: 'idrocolonterapia', title: 'Seduta di idrocolonterapia', price: 120, duration: '', note: '', visible: true, order: 1 }
+        ];
+        const DEFAULT_PRICING_SETTINGS = {
+            showOnSite: true,
+            // luoghi in cui vale il prezzo: uno per riga
+            subtitles: {
+                osteopatia: 'Studio privato, Via San Giuseppe 25, Carate Brianza',
+                idrocolonterapia: 'CMS Centro Medico Polispecialistico, Piazza Risorgimento 3, Carate Brianza\nCentro Polisalute, Via E. de Amicis 67, Cinisello Balsamo'
+            },
+            itemsSaved: false,
+            updatedAt: null
+        };
+
         let appState = {
             isLoggedIn: false,
             currentUserEmail: null,
@@ -1602,6 +1723,8 @@
             news: [
                 { id: 'n1', title: 'Chiusura Estiva Studio', date: '2026-08-10', content: 'Si avvisano i gentili pazienti che lo studio rimarrà chiuso per ferie estive dal 10 al 25 agosto. Le prenotazioni online restano attive.', link: '' }
             ],
+            // `loaded` diventa vero solo dopo aver letto il database: prima la sezione Tariffe resta nascosta
+            pricing: { loaded: false, source: 'none', items: [], settings: structuredClone(DEFAULT_PRICING_SETTINGS), settingsFromDb: false },
             preparations: [
                 { id: 'p1', title: 'Preparazione Idrocolonterapia', tag: 'Idrocolonterapia', content: "Nei 2 giorni precedenti il trattamento si consiglia un'alimentazione leggera, ricca di acqua e povera di scorie." }
             ],
@@ -1838,9 +1961,22 @@
                     appState.preparations = [];
                     pubPrepSnap.forEach(d => appState.preparations.push(d.data()));
                 }
+                await loadPublicPricing();
                 renderAllPublicUI();
             } catch(e) {
                 renderAllPublicUI();
+            }
+        }
+
+        /** Legge voci e impostazioni del tariffario; se la lettura fallisce la sezione Tariffe resta nascosta. */
+        async function loadPublicPricing() {
+            try {
+                const itemsSnap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'pricing_list'));
+                const settingsSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'pricing_settings', 'main'));
+                appState.pricing = normalizePricing(itemsSnap.docs.map(d => d.data()), settingsSnap.exists() ? settingsSnap.data() : null);
+            } catch (err) {
+                console.error('Tariffario non disponibile:', err);
+                appState.pricing = { ...appState.pricing, loaded: false };
             }
         }
 
@@ -1996,6 +2132,7 @@
         function renderAllPublicUI() {
             renderPublicCenters();
             renderPublicTreatments();
+            renderPublicPricing();
             renderPublicNews();
             renderPublicPreparations();
         }
@@ -2044,6 +2181,92 @@
                     <p class="text-xs sm:text-sm text-slate-500 font-light">${formatRichText(t.desc)}</p>
                 </div>
             `).join('');
+        }
+
+        /**
+         * Mette in ordine voci e impostazioni lette dal database.
+         * Senza voci salvate (e senza che Silvia abbia mai salvato il tariffario) usa le voci predefinite.
+         */
+        function normalizePricing(rawItems, rawSettings) {
+            const sectionIds = PRICING_SECTIONS.map(s => s.id);
+            const settings = {
+                ...structuredClone(DEFAULT_PRICING_SETTINGS),
+                ...(rawSettings && typeof rawSettings === 'object' ? rawSettings : {}),
+            };
+            settings.subtitles = { ...DEFAULT_PRICING_SETTINGS.subtitles, ...(rawSettings?.subtitles || {}) };
+            settings.showOnSite = settings.showOnSite !== false;
+            const validItems = (Array.isArray(rawItems) ? rawItems : [])
+                .filter(item => item && /^[A-Za-z0-9_-]{1,80}$/.test(String(item.id)) && sectionIds.includes(item.section) && String(item.title || '').trim() && Number.isFinite(Number(item.price)) && Number(item.price) >= 0)
+                .map(item => ({ ...item, price: Number(item.price), visible: item.visible !== false, order: Number(item.order) || 0 }));
+            const useDefaults = validItems.length === 0 && settings.itemsSaved !== true;
+            const items = (useDefaults ? structuredClone(DEFAULT_PRICING_ITEMS) : validItems)
+                .sort((a, b) => sectionIds.indexOf(a.section) - sectionIds.indexOf(b.section) || a.order - b.order || String(a.title).localeCompare(String(b.title), 'it'));
+            return { loaded: true, source: useDefaults ? 'defaults' : 'database', items, settings, settingsFromDb: !!rawSettings };
+        }
+
+        /** Luoghi di una sezione del tariffario: uno per riga, righe vuote ignorate. */
+        function pricingPlaces(text) {
+            return String(text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        }
+
+        /** Prezzo in euro all'italiana: "50 €", "37,50 €". */
+        function formatPriceEuro(value) {
+            const amount = Number(value);
+            if (!Number.isFinite(amount)) return '';
+            const decimals = Number.isInteger(amount) ? 0 : 2;
+            return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(amount);
+        }
+
+        /** "Tariffe aggiornate a dicembre 2026" (dalla data dell'ultimo salvataggio). */
+        function pricingUpdatedLabel(updatedAt) {
+            const date = updatedAt ? new Date(updatedAt) : null;
+            if (!date || Number.isNaN(date.getTime())) return '';
+            return `Tariffe aggiornate a ${date.toLocaleDateString('it-IT', { month: 'long', year: 'numeric', timeZone: 'Europe/Rome' })}`;
+        }
+
+        function renderPublicPricing() {
+            const section = document.getElementById('tariffe-pubblica');
+            const grid = document.getElementById('public-pricing-grid');
+            if (!section || !grid) return;
+            const pricing = appState.pricing;
+            const groups = PRICING_SECTIONS
+                .map(s => ({ ...s, items: (pricing?.items || []).filter(item => item.section === s.id && item.visible !== false) }))
+                .filter(g => g.items.length > 0);
+            const show = !!(pricing?.loaded && pricing.settings?.showOnSite !== false && groups.length > 0);
+            section.classList.toggle('hidden', !show);
+            document.querySelectorAll('[data-pricing-link]').forEach(link => link.classList.toggle('hidden', !show));
+            if (!show) { grid.innerHTML = ''; return; }
+            grid.classList.toggle('md:grid-cols-2', groups.length > 1);
+            grid.innerHTML = groups.map(g => {
+                const places = pricingPlaces(pricing.settings?.subtitles?.[g.id]);
+                return `
+                <div class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-[2.5rem] border border-white/80 shadow-lg space-y-4" data-pricing-section="${escapeHtml(g.id)}">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-nature-50 text-nature-600 flex items-center justify-center text-xl shadow-inner flex-shrink-0"><i aria-hidden="true" class="fa-solid ${safeIcon(g.icon, 'fa-spa')}"></i></div>
+                        <div>
+                            <h3 class="font-editorial text-xl sm:text-2xl font-bold text-slate-900 italic">${escapeHtml(g.label)}</h3>
+                            ${places.length ? `<ul class="mt-1 space-y-1" aria-label="Dove">${places.map(place => `<li class="text-xs text-slate-500 font-light flex items-start gap-1.5" data-pricing-place><i aria-hidden="true" class="fa-solid fa-location-dot text-nature-600 mt-0.5"></i><span>${escapeHtml(place)}</span></li>`).join('')}</ul>` : ''}
+                        </div>
+                    </div>
+                    <ul class="divide-y divide-nature-100">
+                        ${g.items.map(item => `
+                        <li class="py-3 flex items-baseline justify-between gap-4" data-pricing-row>
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-slate-800">${escapeHtml(item.title)}</p>
+                                ${item.duration ? `<p class="text-xs text-slate-500"><i aria-hidden="true" class="fa-regular fa-clock mr-1"></i>${escapeHtml(item.duration)}</p>` : ''}
+                                ${item.note ? `<p class="text-xs text-slate-500">${escapeHtml(item.note)}</p>` : ''}
+                            </div>
+                            <p class="text-lg sm:text-xl font-bold text-nature-800 whitespace-nowrap tabular-nums" data-pricing-price>${escapeHtml(formatPriceEuro(item.price))}</p>
+                        </li>`).join('')}
+                    </ul>
+                </div>`;
+            }).join('');
+            const updated = document.getElementById('public-pricing-updated');
+            if (updated) {
+                const label = pricingUpdatedLabel(pricing.settings?.updatedAt);
+                updated.textContent = label;
+                updated.classList.toggle('hidden', !label);
+            }
         }
 
         function renderPublicNews() {
@@ -3553,6 +3776,181 @@
                 renderTreatmentsManagementList();
                 renderPublicTreatments();
                 showToast("Trattamento eliminato.");
+            });
+        }
+
+        // ===== TARIFFARIO (area riservata) =====
+        const pricingDocRef = (id) => doc(db, 'artifacts', appId, 'public', 'data', 'pricing_list', String(id));
+        const pricingSettingsRef = () => doc(db, 'artifacts', appId, 'public', 'data', 'pricing_settings', 'main');
+
+        window.openPricingAdminModal = async function() {
+            if (!appState.pricing.loaded && db) await loadPublicPricing();
+            if (!appState.pricing.loaded) { showToast('Tariffario non disponibile: controlla la connessione e riprova.'); return; }
+            populatePricingSettingsForm();
+            resetPricingForm();
+            renderPricingManagementList();
+            document.getElementById('pricing-admin-modal').classList.remove('hidden');
+        }
+        window.closePricingAdminModal = function() { document.getElementById('pricing-admin-modal').classList.add('hidden'); }
+
+        /**
+         * Salva una modifica del tariffario. La prima volta scrive nel database anche le voci predefinite,
+         * così da quel momento il sito mostra solo ciò che Silvia ha salvato.
+         * `touch`: aggiorna la data "Tariffe aggiornate a…" (solo quando cambiano le voci).
+         */
+        async function commitPricingChange({ upsert = [], remove = [], settings = null, touch = true } = {}) {
+            if (!db) throw new Error('Database non disponibile');
+            const current = appState.pricing;
+            if (current.source === 'defaults') {
+                for (const item of current.items) if (!remove.includes(item.id)) await setDoc(pricingDocRef(item.id), item);
+            }
+            for (const item of upsert) await setDoc(pricingDocRef(item.id), item);
+            for (const id of remove) await deleteDoc(pricingDocRef(id));
+            const base = settings || current.settings;
+            const nextSettings = { ...base, itemsSaved: true, updatedAt: touch ? new Date().toISOString() : (base.updatedAt || null) };
+            await setDoc(pricingSettingsRef(), nextSettings);
+            const items = current.items.filter(item => !remove.includes(item.id));
+            for (const item of upsert) {
+                const idx = items.findIndex(i => i.id === item.id);
+                if (idx >= 0) items[idx] = item; else items.push(item);
+            }
+            appState.pricing = normalizePricing(items, nextSettings);
+            renderPricingManagementList();
+            renderPublicPricing();
+        }
+
+        function populatePricingSettingsForm() {
+            const settings = appState.pricing.settings || DEFAULT_PRICING_SETTINGS;
+            document.getElementById('pricing-show-on-site').checked = settings.showOnSite !== false;
+            for (const section of PRICING_SECTIONS) {
+                document.getElementById(`pricing-subtitle-${section.id}`).value = settings.subtitles?.[section.id] || '';
+            }
+        }
+
+        window.handlePricingSettingsSubmit = async function(e) {
+            e.preventDefault();
+            const subtitles = {};
+            for (const section of PRICING_SECTIONS) subtitles[section.id] = pricingPlaces(document.getElementById(`pricing-subtitle-${section.id}`).value).join('\n');
+            const settings = { ...appState.pricing.settings, showOnSite: document.getElementById('pricing-show-on-site').checked, subtitles };
+            try { await commitPricingChange({ settings, touch: false }); }
+            catch (err) { console.error('Errore salvataggio impostazioni tariffario:', err); showToast('Errore: impostazioni non salvate. Controlla i permessi Firestore.'); return; }
+            showToast('Impostazioni del tariffario salvate.');
+        }
+
+        window.handlePricingSubmit = async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('pricing-edit-id').value || 'pr_' + Date.now();
+            const section = document.getElementById('pricing-section').value;
+            const title = document.getElementById('pricing-title').value.trim();
+            const rawPrice = document.getElementById('pricing-price').value;
+            const price = roundEuro(rawPrice);
+            if (!PRICING_SECTIONS.some(s => s.id === section) || !title || rawPrice === '' || !Number.isFinite(price) || price < 0) {
+                showToast('Scrivi la voce e un prezzo valido.');
+                return;
+            }
+            const existing = appState.pricing.items.find(item => item.id === id);
+            const sameSection = appState.pricing.items.filter(item => item.section === section && item.id !== id);
+            const order = existing && existing.section === section ? existing.order : Math.max(0, ...sameSection.map(item => Number(item.order) || 0)) + 1;
+            const item = {
+                id, section, title, price,
+                duration: document.getElementById('pricing-duration').value.trim(),
+                note: document.getElementById('pricing-note').value.trim(),
+                visible: document.getElementById('pricing-visible').checked,
+                order
+            };
+            try { await commitPricingChange({ upsert: [item] }); }
+            catch (err) { console.error('Errore salvataggio voce del tariffario:', err); showToast('Errore: voce non salvata. Controlla i permessi Firestore.'); return; }
+            resetPricingForm();
+            showToast(existing ? 'Voce del tariffario aggiornata.' : 'Voce aggiunta al tariffario.');
+        }
+
+        function renderPricingManagementList() {
+            const list = document.getElementById('pricing-management-list');
+            if (!list) return;
+            const pricing = appState.pricing;
+            list.innerHTML = PRICING_SECTIONS.map(section => {
+                const items = pricing.items.filter(item => item.section === section.id);
+                const rows = items.map((item, idx) => {
+                    const details = [item.duration, item.note].filter(Boolean).map(escapeHtml).join(' · ');
+                    return `
+                    <div class="p-3 bg-white border border-slate-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs" data-pricing-item="${escapeHtml(item.id)}">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <strong class="text-slate-900 text-sm">${escapeHtml(item.title)}</strong>
+                                <span class="font-bold text-nature-800">${escapeHtml(formatPriceEuro(item.price))}</span>
+                                ${item.visible === false ? '<span class="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-bold"><i aria-hidden="true" class="fa-regular fa-eye-slash mr-1"></i>Nascosta</span>' : ''}
+                            </div>
+                            ${details ? `<p class="text-slate-500 text-[11px]">${details}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                            <button type="button" onclick="movePricingItem('${item.id}', -1)" ${idx === 0 ? 'disabled' : ''} aria-label="Sposta su: ${escapeHtml(item.title)}" title="Sposta su" class="w-8 h-8 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-lg border border-slate-200 disabled:opacity-40"><i aria-hidden="true" class="fa-solid fa-arrow-up"></i></button>
+                            <button type="button" onclick="movePricingItem('${item.id}', 1)" ${idx === items.length - 1 ? 'disabled' : ''} aria-label="Sposta giù: ${escapeHtml(item.title)}" title="Sposta giù" class="w-8 h-8 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-lg border border-slate-200 disabled:opacity-40"><i aria-hidden="true" class="fa-solid fa-arrow-down"></i></button>
+                            <button type="button" onclick="editPricingItem('${item.id}')" class="px-2.5 py-1.5 bg-nature-50 text-nature-700 rounded-lg font-semibold hover:bg-nature-100">Modifica</button>
+                            <button type="button" onclick="confirmDeletePricingItem('${item.id}')" class="px-2.5 py-1.5 bg-rose-50 text-rose-600 rounded-lg font-semibold hover:bg-rose-100">Elimina</button>
+                        </div>
+                    </div>`;
+                }).join('');
+                return `
+                <div class="space-y-2" data-pricing-admin-section="${section.id}">
+                    <p class="text-[11px] font-bold text-nature-800 uppercase tracking-wide"><i aria-hidden="true" class="fa-solid ${section.icon} mr-1"></i>${section.label}</p>
+                    ${rows || '<p class="text-[11px] text-slate-500 italic">Nessuna voce: questa scheda non compare sul sito.</p>'}
+                </div>`;
+            }).join('');
+            const updated = document.getElementById('pricing-admin-updated');
+            if (updated) {
+                updated.textContent = pricing.source === 'defaults'
+                    ? 'Prezzi di partenza (50 € e 120 €): vengono salvati alla prima modifica.'
+                    : (pricingUpdatedLabel(pricing.settings?.updatedAt) || '');
+            }
+        }
+
+        window.editPricingItem = function(id) {
+            const item = appState.pricing.items.find(i => i.id === id);
+            if (!item) return;
+            document.getElementById('pricing-edit-id').value = item.id;
+            document.getElementById('pricing-section').value = item.section;
+            document.getElementById('pricing-title').value = item.title;
+            document.getElementById('pricing-price').value = String(item.price);
+            document.getElementById('pricing-duration').value = item.duration || '';
+            document.getElementById('pricing-note').value = item.note || '';
+            document.getElementById('pricing-visible').checked = item.visible !== false;
+            document.getElementById('pricing-form-title').textContent = 'Modifica voce';
+            document.getElementById('pricing-submit-btn-text').textContent = 'Aggiorna voce';
+            document.getElementById('pricing-cancel-edit').classList.remove('hidden');
+            document.getElementById('pricing-title').focus();
+        }
+
+        window.resetPricingForm = function() {
+            document.getElementById('pricing-form').reset();
+            document.getElementById('pricing-edit-id').value = '';
+            document.getElementById('pricing-visible').checked = true;
+            document.getElementById('pricing-form-title').textContent = 'Aggiungi voce';
+            document.getElementById('pricing-submit-btn-text').textContent = 'Salva voce';
+            document.getElementById('pricing-cancel-edit').classList.add('hidden');
+        }
+
+        /** Sposta una voce di un posto (su: -1, giù: +1) dentro la sua sezione. */
+        window.movePricingItem = async function(id, direction) {
+            const item = appState.pricing.items.find(i => i.id === id);
+            if (!item) return;
+            const siblings = appState.pricing.items.filter(i => i.section === item.section);
+            const from = siblings.findIndex(i => i.id === id);
+            const to = from + direction;
+            if (to < 0 || to >= siblings.length) return;
+            const reordered = [...siblings];
+            [reordered[from], reordered[to]] = [reordered[to], reordered[from]];
+            const upsert = reordered.map((it, idx) => ({ ...it, order: idx + 1 })).filter(it => it.order !== siblings.find(s => s.id === it.id).order);
+            try { await commitPricingChange({ upsert }); }
+            catch (err) { console.error('Errore ordinamento tariffario:', err); showToast('Errore: ordine non salvato. Controlla i permessi Firestore.'); }
+        }
+
+        window.confirmDeletePricingItem = function(id) {
+            const item = appState.pricing.items.find(i => i.id === id);
+            if (!item) return;
+            showConfirmDialog('Elimina voce', `Vuoi togliere «${item.title}» dal tariffario?`, async () => {
+                await commitPricingChange({ remove: [id] });
+                if (document.getElementById('pricing-edit-id').value === id) resetPricingForm();
+                showToast('Voce eliminata dal tariffario.');
             });
         }
 
@@ -5760,6 +6158,7 @@
                 news: Array.isArray(data?.news) ? data.news.length : 0,
                 preparations: Array.isArray(data?.preparations) ? data.preparations.length : 0,
                 manualRevenues: Array.isArray(data?.manualRevenues) ? data.manualRevenues.length : 0,
+                pricingItems: Array.isArray(data?.pricingItems) ? data.pricingItems.length : 0,
                 taxProfiles: data?.taxProfile && typeof data.taxProfile === 'object' ? 1 : 0
             };
         }
@@ -5773,13 +6172,16 @@
                 messagingSettings: appState.messagingSettings ? structuredClone(appState.messagingSettings) : null,
                 financeSettings: appState.financeSettings ? structuredClone(appState.financeSettings) : null,
                 agendaSettings: appState.agendaSettings ? structuredClone(appState.agendaSettings) : null,
-                requests: structuredClone(appState.requests || [])
+                requests: structuredClone(appState.requests || []),
+                // solo ciò che è davvero nel database (le voci predefinite non si salvano nel backup)
+                pricingItems: appState.pricing?.source === 'database' ? structuredClone(appState.pricing.items) : [],
+                pricingSettings: appState.pricing?.settingsFromDb ? structuredClone(appState.pricing.settings) : null
             };
             return { schema: BACKUP_SCHEMA, schemaVersion: BACKUP_SCHEMA_VERSION, appBuild: 'v31', createdAt, exportedBy: appState.currentUserEmail || null, counts: backupCounts(data), data };
         }
         function renderBackupDashboard() {
-            const counts = backupCounts(appState);
-            const cards = [['Pazienti',counts.patients,'fa-user-group'],['Appuntamenti',counts.events,'fa-calendar-check'],['Sedute cliniche',counts.clinicalSessions,'fa-notes-medical'],['Contenuti e sedi',counts.centers+counts.treatments+counts.news+counts.preparations+counts.manualRevenues+counts.taxProfiles,'fa-folder-tree']];
+            const counts = backupCounts({ ...appState, pricingItems: appState.pricing?.source === 'database' ? appState.pricing.items : [] });
+            const cards = [['Pazienti',counts.patients,'fa-user-group'],['Appuntamenti',counts.events,'fa-calendar-check'],['Sedute cliniche',counts.clinicalSessions,'fa-notes-medical'],['Contenuti e sedi',counts.centers+counts.treatments+counts.news+counts.preparations+counts.pricingItems+counts.manualRevenues+counts.taxProfiles,'fa-folder-tree']];
             document.getElementById('backup-kpis').innerHTML=cards.map(x=>`<div class="p-4 bg-white border border-slate-200 rounded-2xl"><i aria-hidden="true" class="fa-solid ${x[2]} text-indigo-700"></i><p class="text-[10px] uppercase text-slate-500 mt-2">${x[0]}</p><strong class="text-lg">${x[1]}</strong></div>`).join('');
             const last=localStorage.getItem('lastCompleteBackupAt');
             document.getElementById('backup-last-export').textContent=last?'Ultimo export da questo dispositivo: '+new Date(last).toLocaleString('it-IT'):'Nessun export registrato su questo dispositivo.';
@@ -5800,18 +6202,22 @@
             if (typeof payload.data.messagingSettings === 'undefined') payload.data.messagingSettings = null;
             if (typeof payload.data.financeSettings === 'undefined') payload.data.financeSettings = null;
             if (typeof payload.data.agendaSettings === 'undefined') payload.data.agendaSettings = null;
+            if (typeof payload.data.pricingItems === 'undefined') payload.data.pricingItems = [];
+            if (!Array.isArray(payload.data.pricingItems)) throw new Error('Sezione pricingItems non valida.');
+            if (typeof payload.data.pricingSettings === 'undefined') payload.data.pricingSettings = null;
+            if (payload.data.pricingSettings !== null && (typeof payload.data.pricingSettings !== 'object' || Array.isArray(payload.data.pricingSettings))) throw new Error('Sezione pricingSettings non valida.');
             if (typeof payload.data.requests === 'undefined') payload.data.requests = [];
             if (!Array.isArray(payload.data.requests)) throw new Error('Sezione requests non valida.');
             if (payload.data.agendaSettings !== null && (typeof payload.data.agendaSettings !== 'object' || Array.isArray(payload.data.agendaSettings))) throw new Error('Sezione agendaSettings non valida.');
             if (payload.data.financeSettings !== null && (typeof payload.data.financeSettings !== 'object' || Array.isArray(payload.data.financeSettings))) throw new Error('Sezione financeSettings non valida.');
             if (payload.data.messagingSettings !== null && (typeof payload.data.messagingSettings !== 'object' || Array.isArray(payload.data.messagingSettings))) throw new Error('Sezione messagingSettings non valida.');
-            const idSections=['patients','events','clinicalSessions','centers','treatments','news','preparations','manualRevenues'];
+            const idSections=['patients','events','clinicalSessions','centers','treatments','news','preparations','manualRevenues','pricingItems'];
             for (const key of idSections) for (const item of payload.data[key]) if (!item || typeof item!=='object' || !String(item.id || item.eventId || '').trim()) throw new Error(`Record senza ID nella sezione ${key}.`);
             return payload;
         }
         window.analyzeBackupFile = async function(event) {
             pendingBackupData=null; const box=document.getElementById('backup-analysis'); const btn=document.getElementById('backup-restore-btn'); btn.disabled=true; btn.classList.add('opacity-50','cursor-not-allowed');
-            try { const file=event.target.files?.[0]; if(!file)return; if(file.size>25*1024*1024)throw new Error('Il file supera il limite di 25 MB.'); const payload=validateBackupPayload(JSON.parse(await file.text())); pendingBackupData=payload; const c=backupCounts(payload.data); box.innerHTML=`<strong>Backup valido</strong><p class="mt-1">Creato: ${escapePatientText(new Date(payload.createdAt).toLocaleString('it-IT'))}</p><div class="grid grid-cols-2 gap-1 mt-2"><span>Pazienti: <b>${c.patients}</b></span><span>Appuntamenti: <b>${c.events}</b></span><span>Sedute: <b>${c.clinicalSessions}</b></span><span>Sedi: <b>${c.centers}</b></span><span>Trattamenti: <b>${c.treatments}</b></span><span>News/guide: <b>${c.news+c.preparations}</b></span><span>Entrate manuali: <b>${c.manualRevenues}</b></span><span>Profilo fiscale: <b>${c.taxProfiles}</b></span></div>`; box.classList.remove('hidden'); btn.disabled=false; btn.classList.remove('opacity-50','cursor-not-allowed'); }
+            try { const file=event.target.files?.[0]; if(!file)return; if(file.size>25*1024*1024)throw new Error('Il file supera il limite di 25 MB.'); const payload=validateBackupPayload(JSON.parse(await file.text())); pendingBackupData=payload; const c=backupCounts(payload.data); box.innerHTML=`<strong>Backup valido</strong><p class="mt-1">Creato: ${escapePatientText(new Date(payload.createdAt).toLocaleString('it-IT'))}</p><div class="grid grid-cols-2 gap-1 mt-2"><span>Pazienti: <b>${c.patients}</b></span><span>Appuntamenti: <b>${c.events}</b></span><span>Sedute: <b>${c.clinicalSessions}</b></span><span>Sedi: <b>${c.centers}</b></span><span>Trattamenti: <b>${c.treatments}</b></span><span>News/guide: <b>${c.news+c.preparations}</b></span><span>Voci tariffario: <b>${c.pricingItems}</b></span><span>Entrate manuali: <b>${c.manualRevenues}</b></span><span>Profilo fiscale: <b>${c.taxProfiles}</b></span></div>`; box.classList.remove('hidden'); btn.disabled=false; btn.classList.remove('opacity-50','cursor-not-allowed'); }
             catch(err){box.innerHTML=`<strong class="text-rose-700">Backup non valido</strong><p class="mt-1">${escapePatientText(err.message)}</p>`;box.classList.remove('hidden');showToast('File di backup non valido.');}
         };
         window.requestBackupRestore = function() {
@@ -5833,6 +6239,8 @@
                 await restoreCollection(data.treatments,id=>doc(db,'artifacts',appId,'public','data','treatments_list',id),'trattamenti',progress);
                 await restoreCollection(data.news,id=>doc(db,'artifacts',appId,'public','data','news_list',id),'news',progress);
                 await restoreCollection(data.preparations,id=>doc(db,'artifacts',appId,'public','data','preparations_list',id),'guide',progress);
+                await restoreCollection(data.pricingItems || [],id=>doc(db,'artifacts',appId,'public','data','pricing_list',id),'tariffe',progress);
+                if(data.pricingSettings) await setDoc(doc(db,'artifacts',appId,'public','data','pricing_settings','main'),data.pricingSettings,{merge:false});
                 await restoreCollection(data.manualRevenues || [],id=>sharedDocument('manual_revenue',id),'entrate manuali',progress);
                 if(data.taxProfile) await setDoc(sharedDocument('tax_profile','default'),{...data.taxProfile,id:'default'},{merge:false});
                 if(data.messagingSettings) await setDoc(sharedDocument('settings','messaging'),data.messagingSettings,{merge:false});
