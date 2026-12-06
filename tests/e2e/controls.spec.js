@@ -35,7 +35,6 @@ const ENTRY_POINTS = [
     { name: 'Pazienti', modal: 'patients-modal', desktop: { title: 'Pazienti' }, mobile: { nav: 'Pazienti' } },
     { name: 'Poliambulatori', modal: 'centers-modal', desktop: { title: 'Gestisci Poliambulatori' }, mobile: { more: 'Poliambulatori' } },
     { name: 'Trattamenti', modal: 'treatments-admin-modal', desktop: { title: 'Gestisci Trattamenti' }, mobile: { more: 'Trattamenti' } },
-    { name: 'Tariffario', modal: 'pricing-admin-modal', desktop: { title: 'Tariffario' }, mobile: { more: 'Tariffario' } },
     { name: 'News', modal: 'news-admin-modal', desktop: { title: 'Gestisci News' }, mobile: { more: 'News e offerte' } },
     { name: 'Guide di preparazione', modal: 'prep-admin-modal', desktop: { title: 'Gestisci Preparazione' }, mobile: { more: 'Preparazione' } },
     { name: 'Compensi', modal: 'business-dashboard-modal', desktop: { title: 'Dashboard compensi' }, mobile: { more: 'Compensi' } },
@@ -47,7 +46,9 @@ const ENTRY_POINTS = [
     { name: 'Sincronizza calendari', modal: 'sync-report-modal', desktop: { role: 'Sincronizza Calendari' }, mobile: { nav: 'Sincronizza' } },
     { name: 'Settimana tipo', modal: 'agenda-settings-modal', desktop: { title: 'Settimana tipo e spostamenti' }, mobile: { more: 'Settimana tipo' } },
     { name: 'Promemoria', modal: 'reminders-modal', desktop: { title: 'Promemoria di oggi e domani' }, mobile: { more: 'Promemoria' } },
-    { name: 'Richieste', modal: 'requests-modal', desktop: { title: 'Richieste di appuntamento' }, mobile: { more: 'Richieste' } }
+    { name: 'Richieste', modal: 'requests-modal', desktop: { title: 'Richieste di appuntamento' }, mobile: { more: 'Richieste' } },
+    // in fondo: i test più sotto scelgono le voci per posizione (ENTRY_POINTS[1], [4], [5], [6])
+    { name: 'Tariffario', modal: 'pricing-admin-modal', desktop: { title: 'Tariffario' }, mobile: { more: 'Tariffario' } }
 ];
 
 async function openEntry(page, entry) {
