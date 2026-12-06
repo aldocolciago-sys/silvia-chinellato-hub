@@ -12,7 +12,7 @@ test.describe('sito pubblico', () => {
 
     test('mostra tutte le sezioni con i contenuti predefiniti', async ({ page }) => {
         await openSite(page);
-        for (const id of ['profilo-pubblica', 'filosofia-pubblica', 'trattamenti-pubblica', 'poliambulatori-pubblica', 'news-pubblica', 'preparazione-pubblica', 'contatti-pubblica']) {
+        for (const id of ['profilo-pubblica', 'filosofia-pubblica', 'trattamenti-pubblica', 'tariffe-pubblica', 'poliambulatori-pubblica', 'news-pubblica', 'preparazione-pubblica', 'contatti-pubblica']) {
             await expect(page.locator(`#${id}`)).toBeAttached();
         }
         await expect(page.locator('#public-treatments-grid > div')).toHaveCount(3);
@@ -67,6 +67,20 @@ test.describe('sito pubblico', () => {
         await nav.getByRole('link', { name: 'Contatti' }).click();
         await expect(page).toHaveURL(/#contatti-pubblica$/);
         await expect(page.getByRole('heading', { name: 'Entra in Contatto con Silvia' })).toBeInViewport();
+    });
+
+    test('le tariffe sono visibili e il menu porta alla sezione', async ({ page }) => {
+        await openSite(page);
+        const section = page.locator('#tariffe-pubblica');
+        await expect(section).toBeVisible();
+        await expect(section.locator('[data-pricing-section]')).toHaveCount(2);
+        await expect(section.locator('[data-pricing-section="osteopatia"]')).toContainText('Seduta di osteopatia');
+        await expect(section.locator('[data-pricing-section="osteopatia"] [data-pricing-price]')).toHaveText(/^50\s€$/);
+        await expect(section.locator('[data-pricing-section="idrocolonterapia"] [data-pricing-price]')).toHaveText(/^120\s€$/);
+        const nav = isMobile(page) ? page.locator('header .md\\:hidden') : page.locator('header nav');
+        await nav.getByRole('link', { name: 'Tariffe' }).click();
+        await expect(page).toHaveURL(/#tariffe-pubblica$/);
+        await expect(page.getByRole('heading', { name: 'Tariffe delle sedute' })).toBeInViewport();
     });
 
     test('espande e riduce una news', async ({ page }) => {

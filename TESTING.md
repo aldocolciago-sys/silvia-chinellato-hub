@@ -144,3 +144,14 @@ Nota: il server locale di test (`npm run serve`, E2E) imposta `ICAL_ALLOW_PRIVAT
 ## Testo formattato e immagini di news, trattamenti e guide
 
 Nei testi di news, trattamenti e guide di preparazione Silvia può usare `**grassetto**`, `*corsivo*` e gli a capo (pulsanti **G** e *C* sopra la casella di testo). `formatRichText` neutralizza prima tutto l'HTML e poi aggiunge solo `<strong>`, `<em>` e `<br>`. Ogni news, trattamento e guida di preparazione può avere un'immagine facoltativa (`setContentImage`, `handleContentImageChange`): il browser la riduce a un JPEG leggero (`compressImageFile`, al massimo 1280 px e circa 450 KB) e la salva nel campo `image` del documento Firestore dell'elemento, senza servizi esterni; `safeImageSrc` accetta solo data URL jpeg/png/webp. Test: `tests/unit/safe-html.test.js`, `tests/integration/content-admin.test.js`, `tests/e2e/admin.spec.js`.
+
+## Tariffario
+
+La sezione **Tariffe** della home (subito dopo Trattamenti) mostra le voci di `public/data/pricing_list`, divise tra Osteopatia e Idrocolonterapia; `public/data/pricing_settings/main` contiene "mostra sul sito", il testo della sede di ogni sezione e la data dell'ultimo aggiornamento. Le regole Firestore non cambiano: `public/data` è già leggibile da tutti e scrivibile solo da Silvia e Aldo.
+
+- Finché Silvia non salva nulla si vedono i prezzi di partenza (osteopatia 50 €, idrocolonterapia 120 €); alla prima modifica dalla finestra **Tariffario** vengono scritti nel database e da lì contano solo le voci salvate, anche se le elimina tutte (`itemsSaved`).
+- Se il tariffario non si riesce a leggere, la sezione e il link nel menu restano nascosti: nessun prezzo vecchio o di riserva.
+- I compensi di Silvia (`settings/finance`) restano privati e non hanno legami con il tariffario pubblico.
+- Testi solo informativi (pubblicità sanitaria, L. 145/2018 c. 525): la finestra lo ricorda a Silvia.
+
+Test: `tests/unit/pricing.test.js`, `tests/integration/pricing.test.js`, `tests/e2e/pricing.spec.js`, `tests/e2e/public-site.spec.js`, `tests/unit/seo.test.js`, `tests/unit/backup.test.js`.

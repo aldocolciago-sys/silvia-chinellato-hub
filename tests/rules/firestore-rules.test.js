@@ -61,7 +61,7 @@ const PUBLIC_COLLECTIONS = [...new Set([...readIndexHtml().matchAll(/'public',\s
 
 describe('dati pubblici (sito)', () => {
     it('le collezioni pubbliche usate dal sito sono quelle attese', () => {
-        expect(PUBLIC_COLLECTIONS).toEqual(['centers_list', 'news_list', 'preparations_list', 'treatments_list']);
+        expect(PUBLIC_COLLECTIONS).toEqual(['centers_list', 'news_list', 'preparations_list', 'pricing_list', 'pricing_settings', 'treatments_list']);
     });
 
     for (const [who, db] of Object.entries({ ...NON_ADMINS, ...ADMINS })) {

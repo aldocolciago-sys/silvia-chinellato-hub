@@ -35,6 +35,7 @@ const ENTRY_POINTS = [
     { name: 'Pazienti', modal: 'patients-modal', desktop: { title: 'Pazienti' }, mobile: { nav: 'Pazienti' } },
     { name: 'Poliambulatori', modal: 'centers-modal', desktop: { title: 'Gestisci Poliambulatori' }, mobile: { more: 'Poliambulatori' } },
     { name: 'Trattamenti', modal: 'treatments-admin-modal', desktop: { title: 'Gestisci Trattamenti' }, mobile: { more: 'Trattamenti' } },
+    { name: 'Tariffario', modal: 'pricing-admin-modal', desktop: { title: 'Tariffario' }, mobile: { more: 'Tariffario' } },
     { name: 'News', modal: 'news-admin-modal', desktop: { title: 'Gestisci News' }, mobile: { more: 'News e offerte' } },
     { name: 'Guide di preparazione', modal: 'prep-admin-modal', desktop: { title: 'Gestisci Preparazione' }, mobile: { more: 'Preparazione' } },
     { name: 'Compensi', modal: 'business-dashboard-modal', desktop: { title: 'Dashboard compensi' }, mobile: { more: 'Compensi' } },
@@ -141,7 +142,7 @@ test.describe('raggiungibilità di tutte le funzioni', () => {
         test.skip(isMobile(page), 'Su mobile le funzioni sono nella barra inferiore');
         await loginViaUi(page);
         const header = page.locator('#private-view > header');
-        for (const title of ['Gestisci Poliambulatori', 'Settimana tipo e spostamenti', 'Gestisci Trattamenti', 'Pazienti', 'Gestisci News', 'Gestisci Preparazione', 'Dashboard compensi', 'Richieste di appuntamento', 'Promemoria di oggi e domani', 'Pazienti da richiamare', 'Appuntamenti senza paziente', 'Backup & Ripristino', 'Esci']) {
+        for (const title of ['Gestisci Poliambulatori', 'Settimana tipo e spostamenti', 'Gestisci Trattamenti', 'Tariffario', 'Pazienti', 'Gestisci News', 'Gestisci Preparazione', 'Dashboard compensi', 'Richieste di appuntamento', 'Promemoria di oggi e domani', 'Pazienti da richiamare', 'Appuntamenti senza paziente', 'Backup & Ripristino', 'Esci']) {
             await expect(header.getByTitle(title, { exact: true }), title).toBeVisible();
         }
         for (const name of ['Studio', 'Ultime novità', 'Sincronizza Calendari']) {
@@ -156,7 +157,7 @@ test.describe('raggiungibilità di tutte le funzioni', () => {
         for (const button of await nav.getByRole('button').all()) await button.click({ trial: true });
         await nav.getByRole('button', { name: 'Altro' }).click();
         const more = page.locator('#mobile-admin-more');
-        await expect(more.getByRole('button')).toHaveText(['Chiudi', 'Poliambulatori', 'Settimana tipo', 'Trattamenti', 'News e offerte', 'Preparazione', 'Compensi', 'Statistiche sito', 'Richieste', 'Promemoria', 'Richiami', 'Ultime novità', 'Senza paziente', 'Backup e ripristino', 'Esci'].map(t => t === 'Chiudi' ? '' : t));
+        await expect(more.getByRole('button')).toHaveText(['Chiudi', 'Poliambulatori', 'Settimana tipo', 'Trattamenti', 'Tariffario', 'News e offerte', 'Preparazione', 'Compensi', 'Statistiche sito', 'Richieste', 'Promemoria', 'Richiami', 'Ultime novità', 'Senza paziente', 'Backup e ripristino', 'Esci'].map(t => t === 'Chiudi' ? '' : t));
         for (const button of await more.getByRole('button').all()) await button.click({ trial: true });
     });
 });

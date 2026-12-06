@@ -28,6 +28,11 @@ export function center(overrides = {}) {
     };
 }
 
+/** Voce del tariffario (sezione Tariffe del sito). */
+export function pricingItem(overrides = {}) {
+    return { id: 'pr_1', section: 'osteopatia', title: 'Seduta di osteopatia', price: 50, duration: '', note: '', visible: true, order: 1, ...overrides };
+}
+
 export function patient(overrides = {}) {
     return {
         id: 'pat_1', name: 'Mario Rossi', phone: '333 1234567', email: 'mario@example.com',
@@ -54,7 +59,7 @@ export function studioEvent(overrides = {}) {
  */
 export function seedDocs({
     centers, patients = [], events = [], clinicalSessions = [], manualRevenues = [], taxProfile = null,
-    treatments, news, preparations, publicCenters, skipMigrations = true, extra = {}
+    treatments, news, preparations, publicCenters, pricingItems = [], pricingSettings = null, skipMigrations = true, extra = {}
 } = {}) {
     const docs = {};
     if (skipMigrations) Object.assign(docs, MIGRATION_MARKERS);
@@ -68,5 +73,7 @@ export function seedDocs({
     for (const t of treatments || []) docs[`${PUBLIC}/treatments_list/${t.id}`] = t;
     for (const n of news || []) docs[`${PUBLIC}/news_list/${n.id}`] = n;
     for (const p of preparations || []) docs[`${PUBLIC}/preparations_list/${p.id}`] = p;
+    for (const p of pricingItems) docs[`${PUBLIC}/pricing_list/${p.id}`] = p;
+    if (pricingSettings) docs[`${PUBLIC}/pricing_settings/main`] = pricingSettings;
     return { ...docs, ...extra };
 }
