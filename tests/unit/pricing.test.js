@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { loadFunctions } from '../support/app-source.js';
 
 /** Funzioni pure del tariffario (sezione "Tariffe" del sito). */
-const { normalizePricing, formatPriceEuro, pricingUpdatedLabel } = loadFunctions(
-    ['normalizePricing', 'formatPriceEuro', 'pricingUpdatedLabel'],
+const { normalizePricing, formatPriceEuro, pricingUpdatedLabel, pricingPlaces } = loadFunctions(
+    ['normalizePricing', 'formatPriceEuro', 'pricingUpdatedLabel', 'pricingPlaces'],
     { structuredClone },
     { consts: ['PRICING_SECTIONS', 'DEFAULT_PRICING_ITEMS', 'DEFAULT_PRICING_SETTINGS'] }
 );
@@ -82,6 +82,20 @@ describe('normalizePricing', () => {
     it('una voce senza "visible" è visibile', () => {
         const { visible, ...rest } = item();
         expect(normalizePricing([rest], null).items[0].visible).toBe(true);
+    });
+});
+
+describe('pricingPlaces', () => {
+    it('un luogo per riga, senza spazi e righe vuote', () => {
+        expect(pricingPlaces('  CMS, Carate \r\n\n Polisalute, Cinisello  ')).toEqual(['CMS, Carate', 'Polisalute, Cinisello']);
+        expect(pricingPlaces('')).toEqual([]);
+        expect(pricingPlaces(undefined)).toEqual([]);
+    });
+    it('idrocolonterapia: per partenza CMS e Polisalute, ognuno con il suo indirizzo', () => {
+        expect(pricingPlaces(normalizePricing([], null).settings.subtitles.idrocolonterapia)).toEqual([
+            'CMS Centro Medico Polispecialistico, Piazza Risorgimento 3, Carate Brianza',
+            'Centro Polisalute, Via E. de Amicis 67, Cinisello Balsamo'
+        ]);
     });
 });
 

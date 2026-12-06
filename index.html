@@ -1104,12 +1104,12 @@
                     <h4 class="font-editorial font-bold text-xs sm:text-sm text-nature-900 uppercase tracking-wide italic">Impostazioni</h4>
                     <label class="flex items-center gap-2 text-xs text-slate-800"><input type="checkbox" id="pricing-show-on-site" class="w-4 h-4 accent-nature-600"> <span>Mostra il tariffario sul sito</span></label>
                     <div class="space-y-1">
-                        <label for="pricing-subtitle-osteopatia" class="block text-[10px] font-bold text-slate-600">Dove vale – Osteopatia</label>
-                        <input type="text" id="pricing-subtitle-osteopatia" maxlength="160" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-nature-500">
+                        <label for="pricing-subtitle-osteopatia" class="block text-[10px] font-bold text-slate-600">Luoghi – Osteopatia <span class="font-normal">(uno per riga)</span></label>
+                        <textarea id="pricing-subtitle-osteopatia" rows="2" maxlength="400" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-nature-500 resize-y"></textarea>
                     </div>
                     <div class="space-y-1">
-                        <label for="pricing-subtitle-idrocolonterapia" class="block text-[10px] font-bold text-slate-600">Dove vale – Idrocolonterapia</label>
-                        <input type="text" id="pricing-subtitle-idrocolonterapia" maxlength="160" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-nature-500">
+                        <label for="pricing-subtitle-idrocolonterapia" class="block text-[10px] font-bold text-slate-600">Luoghi – Idrocolonterapia <span class="font-normal">(uno per riga)</span></label>
+                        <textarea id="pricing-subtitle-idrocolonterapia" rows="2" maxlength="400" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-nature-500 resize-y"></textarea>
                     </div>
                     <div class="flex justify-end">
                         <button type="submit" class="px-4 py-2.5 bg-nature-600 hover:bg-nature-700 text-white font-semibold rounded-2xl text-xs">Salva impostazioni</button>
@@ -1697,9 +1697,10 @@
         ];
         const DEFAULT_PRICING_SETTINGS = {
             showOnSite: true,
+            // luoghi in cui vale il prezzo: uno per riga
             subtitles: {
                 osteopatia: 'Studio privato, Via San Giuseppe 25, Carate Brianza',
-                idrocolonterapia: 'CMS Centro Medico Polispecialistico (Carate Brianza) e Centro Polisalute (Cinisello Balsamo)'
+                idrocolonterapia: 'CMS Centro Medico Polispecialistico, Piazza Risorgimento 3, Carate Brianza\nCentro Polisalute, Via E. de Amicis 67, Cinisello Balsamo'
             },
             itemsSaved: false,
             updatedAt: null
@@ -2203,6 +2204,11 @@
             return { loaded: true, source: useDefaults ? 'defaults' : 'database', items, settings, settingsFromDb: !!rawSettings };
         }
 
+        /** Luoghi di una sezione del tariffario: uno per riga, righe vuote ignorate. */
+        function pricingPlaces(text) {
+            return String(text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        }
+
         /** Prezzo in euro all'italiana: "50 €", "37,50 €". */
         function formatPriceEuro(value) {
             const amount = Number(value);
@@ -2232,19 +2238,19 @@
             if (!show) { grid.innerHTML = ''; return; }
             grid.classList.toggle('md:grid-cols-2', groups.length > 1);
             grid.innerHTML = groups.map(g => {
-                const subtitle = pricing.settings?.subtitles?.[g.id] || '';
+                const places = pricingPlaces(pricing.settings?.subtitles?.[g.id]);
                 return `
                 <div class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-[2.5rem] border border-white/80 shadow-lg space-y-4" data-pricing-section="${escapeHtml(g.id)}">
                     <div class="flex items-center gap-3">
                         <div class="w-12 h-12 rounded-2xl bg-nature-50 text-nature-600 flex items-center justify-center text-xl shadow-inner flex-shrink-0"><i aria-hidden="true" class="fa-solid ${safeIcon(g.icon, 'fa-spa')}"></i></div>
                         <div>
                             <h3 class="font-editorial text-xl sm:text-2xl font-bold text-slate-900 italic">${escapeHtml(g.label)}</h3>
-                            ${subtitle ? `<p class="text-xs text-slate-500 font-light flex items-start gap-1.5"><i aria-hidden="true" class="fa-solid fa-location-dot text-nature-600 mt-0.5"></i><span>${escapeHtml(subtitle)}</span></p>` : ''}
+                            ${places.length ? `<ul class="mt-1 space-y-1" aria-label="Dove">${places.map(place => `<li class="text-xs text-slate-500 font-light flex items-start gap-1.5" data-pricing-place><i aria-hidden="true" class="fa-solid fa-location-dot text-nature-600 mt-0.5"></i><span>${escapeHtml(place)}</span></li>`).join('')}</ul>` : ''}
                         </div>
                     </div>
                     <ul class="divide-y divide-nature-100">
                         ${g.items.map(item => `
-                        <li class="py-3 flex items-baseline justify-between gap-4">
+                        <li class="py-3 flex items-baseline justify-between gap-4" data-pricing-row>
                             <div class="min-w-0">
                                 <p class="text-sm font-semibold text-slate-800">${escapeHtml(item.title)}</p>
                                 ${item.duration ? `<p class="text-xs text-slate-500"><i aria-hidden="true" class="fa-regular fa-clock mr-1"></i>${escapeHtml(item.duration)}</p>` : ''}
@@ -3824,7 +3830,7 @@
         window.handlePricingSettingsSubmit = async function(e) {
             e.preventDefault();
             const subtitles = {};
-            for (const section of PRICING_SECTIONS) subtitles[section.id] = document.getElementById(`pricing-subtitle-${section.id}`).value.trim();
+            for (const section of PRICING_SECTIONS) subtitles[section.id] = pricingPlaces(document.getElementById(`pricing-subtitle-${section.id}`).value).join('\n');
             const settings = { ...appState.pricing.settings, showOnSite: document.getElementById('pricing-show-on-site').checked, subtitles };
             try { await commitPricingChange({ settings, touch: false }); }
             catch (err) { console.error('Errore salvataggio impostazioni tariffario:', err); showToast('Errore: impostazioni non salvate. Controlla i permessi Firestore.'); return; }

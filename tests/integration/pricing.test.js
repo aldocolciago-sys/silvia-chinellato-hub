@@ -38,7 +38,9 @@ describe('sezione Tariffe del sito', () => {
         expect(publicText()).toContain('Seduta di osteopatia 50 €');
         expect(publicText()).toContain('Seduta di idrocolonterapia 120 €');
         expect(publicText()).toContain('Via San Giuseppe 25');
-        expect(publicText()).toContain('Centro Polisalute');
+        // stesso prezzo nelle due sedi: CMS e Polisalute, uno per riga
+        const places = app.$$('[data-pricing-section="idrocolonterapia"] [data-pricing-place]').map(li => plain(li.textContent));
+        expect(places).toEqual(['CMS Centro Medico Polispecialistico, Piazza Risorgimento 3, Carate Brianza', 'Centro Polisalute, Via E. de Amicis 67, Cinisello Balsamo']);
         expect(pricingLinks().every(a => !a.classList.contains('hidden'))).toBe(true);
         expect(app.isHidden('public-pricing-updated')).toBe(true);
     });
@@ -178,6 +180,15 @@ describe('Tariffario nell’area riservata', () => {
         // le impostazioni non cambiano la data "Tariffe aggiornate a…"
         expect(settings.updatedAt).toBe('2026-11-01T10:00:00.000Z');
         expect(app.isHidden('tariffe-pubblica')).toBe(true);
+    });
+
+    it('luoghi: uno per riga, salvati senza righe vuote e mostrati uno sotto l’altro', async () => {
+        await admin({ pricingItems: [pricingItem({ section: 'idrocolonterapia' })], pricingSettings: { itemsSaved: true } });
+        expect(app.byId('pricing-subtitle-idrocolonterapia').value.split('\n')).toHaveLength(2);
+        app.setValue('pricing-subtitle-idrocolonterapia', '  CMS Carate Brianza \n\n Polisalute Cinisello  \n');
+        await app.submit('pricing-settings-form');
+        expect(app.mock.get(`${PUBLIC}/pricing_settings/main`).subtitles.idrocolonterapia).toBe('CMS Carate Brianza\nPolisalute Cinisello');
+        expect(app.$$('[data-pricing-place]').map(li => plain(li.textContent))).toEqual(['CMS Carate Brianza', 'Polisalute Cinisello']);
     });
 
     it('rifiuta una voce senza prezzo valido', async () => {

@@ -77,6 +77,7 @@ test.describe('sito pubblico', () => {
         await expect(section.locator('[data-pricing-section="osteopatia"]')).toContainText('Seduta di osteopatia');
         await expect(section.locator('[data-pricing-section="osteopatia"] [data-pricing-price]')).toHaveText(/^50\s€$/);
         await expect(section.locator('[data-pricing-section="idrocolonterapia"] [data-pricing-price]')).toHaveText(/^120\s€$/);
+        await expect(section.locator('[data-pricing-section="idrocolonterapia"] [data-pricing-place]')).toHaveText([/^CMS Centro Medico Polispecialistico/, /^Centro Polisalute/]);
         const nav = isMobile(page) ? page.locator('header .md\\:hidden') : page.locator('header nav');
         await nav.getByRole('link', { name: 'Tariffe' }).click();
         await expect(page).toHaveURL(/#tariffe-pubblica$/);

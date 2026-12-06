@@ -48,7 +48,7 @@ test.describe('tariffario', () => {
         await page.evaluate(() => window.handleLogout?.());
         await expect(page.locator('#public-view')).toBeVisible();
         const section = page.locator('#tariffe-pubblica');
-        await expect(section.locator('[data-pricing-section="osteopatia"] li').first()).toContainText('Prima visita');
+        await expect(section.locator('[data-pricing-section="osteopatia"] [data-pricing-row]').first()).toContainText('Prima visita');
         await expect(section.locator('[data-pricing-section="idrocolonterapia"] [data-pricing-price]')).toHaveText(/^125\s€$/);
         await expect(section).toContainText(/Tariffe aggiornate a \w+ \d{4}/);
         expect(pageErrors.map(e => e.message)).toEqual([]);
